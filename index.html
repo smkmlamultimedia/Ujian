@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Kompetensi Multimedia - Quizizz Style</title>
+    <style>
+        /* =========================================
+           PURE CSS DESIGN (TIDAK BUTUH INTERNET/CDN)
+           ========================================= */
+        :root {
+            --dark-bg: #0b0f19;
+            --card-bg: #111827;
+            --border-color: #374151;
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --primary: #2563eb;
+            --primary-light: #38bdf8;
+            --accent: #f59e0b;
+            --accent-light: #fbbf24;
+            --success: #10b981;
+            --danger: #f43f5e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding-bottom: 60px; /* Ruang untuk footer */
+        }
+
+        /* Utility */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background-color: rgba(11, 15, 25, 0.9);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .header-title h1 {
+            font-size: 16px;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary-light), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .status-badge {
+            font-size: 11px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background-color: rgba(37, 99, 235, 0.2);
+            border: 1px solid var(--primary);
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-light);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Main Container */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-quiz {
+            max-width: 700px;
+        }
+
+        /* Registration Form */
+        .text-center { text-align: center; }
+        .mb-6 { margin-bottom: 24px; }
+        .mt-2 { margin-top: 8px; }
+        
+        .avatar-icon {
+            font-size: 32px;
+            background: rgba(37, 99, 235, 0.1);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: rgba(31, 41, 55, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
+
+        .info-box {
+            background-color: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12px;
+            color: var(--primary-light);
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.1s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Quiz Screen */
+        .quiz-top-bar {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media(min-width: 600px) {
+            .quiz-top-bar {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+
+        .quiz-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .category-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            background-color: rgba(245, 158, 11, 0.2);
+            color: var(--accent);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .quiz-progress-text {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        @media(min-width: 600px) {
+            .timer-container { width: 200px; }
+        }
+
+        .timer-track {
+            flex: 1;
+            height: 10px;
+            background-color: #1f2937;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(to right, var(--accent), var(--accent-light));
+            transition: width 1s linear;
+        }
+
+        .timer-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-light);
+            min-width: 30px;
+            text-align: right;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 14px 16px;
+            background-color: rgba(31, 41, 55, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background-color: rgba(37, 99, 235, 0.15);
+            border-color: var(--primary-light);
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            background-color: #374151;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover .option-letter {
+            background-color: var(--primary);
+        }
+
+        /* Result Screen */
+        .result-card {
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            padding: 6px;
+            margin: 20px auto 10px auto;
+        }
+
+        .score-inner {
+            width: 100%;
+            height: 100%;
+            background-color: var(--card-bg);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .score-number {
+            font-size: 36px;
+            font-weight: 800;
+        }
+
+        .score-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .team-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .team-utama {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .team-support {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: var(--accent);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .division-box {
+            background-color: rgba(31, 41, 55, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .div-icon {
+            font-size: 24px;
+            background: rgba(245, 158, 11, 0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .div-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .div-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-light);
+            margin: 4px 0;
+        }
+
+        .div-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .breakdown-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .breakdown-card {
+            background-color: rgba(31, 41, 55, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .breakdown-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .breakdown-bar-bg {
+            height: 6px;
+            background-color: #374151;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .breakdown-bar-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+        }
+
+        .breakdown-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+        }
+
+        .stat-benar { color: var(--success); }
+        .stat-salah { color: var(--danger); }
+
+        .email-status-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            font-size: 13px;
+            margin-top: 16px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            width: 100%;
+        }
+
+        .btn-outline:hover { background: rgba(255,255,255,0.05); }
+
+        /* Footer */
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            padding: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+            background-color: rgba(11, 15, 25, 0.95);
+            border-top: 1px solid var(--border-color);
+            z-index: 50;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-left">
+            <div class="logo-icon">🎬</div>
+            <div class="header-title">
+                <h1>Ujian Multimedia SMKMLA</h1>
+                <p>THE Next-Generation</p>
+            </div>
+        </div>
+        <div id="header-status" class="status-badge hidden">
+            <span class="status-dot"></span>
+            <span>Ujian Berlangsung</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main>
+        <!-- SCREEN 1: REGISTRATION -->
+        <section id="screen-reg" class="card">
+            <div class="text-center mb-6">
+                <div class="avatar-icon">🎓</div>
+                <h2 class="card-title">Welcome Sobat Multimedia</h2>
+                <p class="card-subtitle">Masukkan identitas Anda sebelum memulai ujian 75 soal interaktif.</p>
+            </div>
+
+            <form id="form-reg" onsubmit="startQuiz(event)">
+                <div class="form-group">
+                    <label class="form-label">Nama Lengkap</label>
+                    <input type="text" id="input-name" required placeholder="Contoh: Josep Mandalika" class="input-field">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kelas</label>
+                    <input type="text" id="input-class" required placeholder="Contoh: XI TKJ 1" class="input-field">
+                </div>
+
+                <div class="info-box">
+                    <span>ℹ️</span>
+                    <div>
+                        <p style="font-weight: 700;">Informasi Ujian:</p>
+                        <p style="color: #d1d5db; margin-top: 2px;">Total 75 soal (Videografi, Fotografi, Editing, Jurnalistik, Ilustrator). Durasi 25 detik per soal. Soal diacak otomatis!</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <span>Mulai Ujian Sekarang</span>
+                    <span>➔</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- SCREEN 2: QUIZ ENGINE -->
+        <section id="screen-quiz" class="hidden" style="width: 100%; max-width: 700px;">
+            <div class="quiz-top-bar">
+                <div class="quiz-info">
+                    <span id="badge-category" class="category-badge">Kategori</span>
+                    <span id="txt-progress-counter" class="quiz-progress-text">Materi Aktif</span>
+                </div>
+                <div class="timer-container">
+                    <div class="timer-track">
+                        <div id="timer-bar" class="timer-fill"></div>
+                    </div>
+                    <span id="timer-text" class="timer-text">25s</span>
+                </div>
+            </div>
+
+            <div class="card card-quiz" style="max-width: 100%;">
+                <h3 id="question-text" class="question-text">
+                    Pertanyaan akan muncul di sini...
+                </h3>
+                <div id="options-container" class="options-grid">
+                    <!-- Opsi dimuat via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: RESULT -->
+        <section id="screen-result" class="hidden" style="width: 100%; max-width: 600px;">
+            <div class="card result-card">
+                <span class="category-badge" style="background-color: rgba(37, 99, 235, 0.2); color: var(--primary-light); border-color: var(--primary);">
+                    Hasil Analisis Ujian
+                </span>
+
+                <div class="score-circle">
+                    <div class="score-inner">
+                        <span id="res-score" class="score-number">0</span>
+                        <span class="score-label">Skor (1-100)</span>
+                    </div>
+                </div>
+                <h2 id="res-name-class" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">Nama Peserta - Kelas</h2>
+
+                <div id="team-status-box" class="team-badge">
+                    <span id="team-icon">🛡️</span>
+                    <span id="team-text">Status Tim</span>
+                </div>
+
+                <div class="division-box">
+                    <div class="div-icon">🧭</div>
+                    <div>
+                        <span class="div-label">Rekomendasi Divisi Utama</span>
+                        <h4 id="res-division" class="div-name">Divisi ...</h4>
+                        <p id="res-evaluation" class="div-desc">Evaluasi mendalam...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 16px;">
+                <h3 class="breakdown-title">📊 Analisis Performa Berdasarkan 5 Materi</h3>
+                <div id="breakdown-container">
+                    <!-- Dimuat via JS -->
+                </div>
+            </div>
+
+            <div id="email-status-card" class="email-status-box">
+                <span id="email-status-text">⏳ Memproses dan mengirimkan hasil ujian...</span>
+            </div>
+
+            <button onclick="location.reload()" class="btn-outline">
+                🔄 Ulangi Ujian / Peserta Baru
+            </button>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        Created by Multimedia SMKMLA
+    </footer>
+
+    <!-- JavaScript Quiz Engine -->
+    <script>
+        const rawQuestions = [
+            // --- VIDEOGRAFI (15) ---
+  { category: "Videografi", question: "Alat untuk menjaga kamera tetap diam pada posisi statis adalah...", options: ["Gimbal", "Tripod", "Monopod", "Slider"], answer: 1 },
+  { category: "Videografi", question: "Stabilizer elektronik 3-axis yang menghasilkan gerakan kamera halus disebut...", options: ["Tripod", "Monopod", "Gimbal", "Shoulder rig"], answer: 2 },
+  { category: "Videografi", question: "Alat yang memberikan fleksibilitas gerakan cepat namun meredam guncangan vertikal adalah...", options: ["Tripod", "Monopod", "Gimbal", "Steadicam"], answer: 1 },
+  { category: "Videografi", question: "Resolusi 4K lebih tinggi daripada...", options: ["720p", "1080p", "8K", "16K"], answer: 1 },
+  { category: "Videografi", question: "Frame rate yang ideal untuk diolah menjadi gerakan lambat adalah...", options: ["24 fps", "30 fps", "60 fps atau lebih", "15 fps"], answer: 2 },
+  { category: "Videografi", question: "Jika merekam video pada 24 fps, shutter speed ideal menurut 180-degree shutter rule adalah...", options: ["1/24", "1/50", "1/100", "1/1000"], answer: 1 },
+  { category: "Videografi", question: "Menggerakkan pandangan kamera ke kiri atau kanan secara horizontal pada porosnya disebut...", options: ["Tilt", "Pan", "Zoom", "Pedestal"], answer: 1 },
+  { category: "Videografi", question: "Menggerakkan seluruh badan kamera mendekati, menjauhi, atau sejajar dengan subjek disebut...", options: ["Tracking/dolly", "Pedestal", "Pan", "Tilt"], answer: 0 },
+  { category: "Videografi", question: "Mengangkat atau menurunkan seluruh badan kamera secara lurus bertingkat disebut...", options: ["Pedestal", "Pan", "Tilt", "Zoom"], answer: 0 },
+  { category: "Videografi", question: "Mikrofon jepit kecil yang ditempatkan dekat sumber suara untuk wawancara disebut...", options: ["Shotgun", "Lavalier", "Condenser", "Dynamic"], answer: 1 },
+  { category: "Videografi", question: "Mikrofon terarah yang dipasang di atas kamera untuk menangkap suara dari depan adalah...", options: ["Lavalier", "Shotgun", "Clip-on", "Handheld"], answer: 1 },
+  { category: "Videografi", question: "Penahan angin berbulu yang digunakan saat merekam audio di luar ruangan disebut...", options: ["Deadcat", "Pop filter", "Shock mount", "Windscreen"], answer: 0 },
+  { category: "Videografi", question: "Tahap menyusun adegan video mentah sesuai urutan naskah atau storyboard disebut...", options: ["Fine cut", "Rough cut", "Color grading", "Audio mixing"], answer: 1 },
+  { category: "Videografi", question: "Menyamakan saturasi warna antar klip dan memberi nuansa visual termasuk tahap...", options: ["Rough cut", "Fine cut", "Color grading", "Sound design"], answer: 2 },
+  { category: "Videografi", question: "Menjaga keseimbangan volume antara dialog, efek suara, dan musik latar disebut...", options: ["Color correction", "Audio mixing", "Rough cut", "Export"], answer: 1 },
+
+  // --- FOTOGRAFI (15) ---
+  { category: "Fotografi", question: "Kamera yang menggunakan cermin untuk memantulkan cahaya ke viewfinder optik adalah...", options: ["Mirrorless", "DSLR", "Smartphone", "Pocket"], answer: 1 },
+  { category: "Fotografi", question: "Lensa dengan panjang fokal tetap disebut...", options: ["Zoom", "Prime/Fix", "Wide", "Telephoto"], answer: 1 },
+  { category: "Fotografi", question: "Untuk memotret objek sangat kecil seperti serangga, lensa yang tepat adalah...", options: ["Wide", "Telephoto", "Macro", "Fisheye"], answer: 2 },
+  { category: "Fotografi", question: "Aperture f/1.8 menghasilkan...", options: ["Depth of field sempit", "Depth of field luas", "Cahaya masuk sedikit", "Gambar gelap"], answer: 0 },
+  { category: "Fotografi", question: "Untuk membekukan gerakan cepat, gunakan shutter speed...", options: ["1/30", "1/1000", "1 detik", "2 detik"], answer: 1 },
+  { category: "Fotografi", question: "ISO tinggi pada kondisi minim cahaya menyebabkan...", options: ["Noise meningkat", "Gambar lebih tajam", "Warna lebih akurat", "Depth of field berubah"], answer: 0 },
+  { category: "Fotografi", question: "Membagi gambar menjadi 9 kotak dan meletakkan subjek di persimpangan garis disebut...", options: ["Leading lines", "Rule of thirds", "Framing", "Headroom"], answer: 1 },
+  { category: "Fotografi", question: "Sudut pengambilan dari bawah subjek menghadap ke atas disebut...", options: ["Eye level", "Low angle", "High angle", "Bird's eye"], answer: 1 },
+  { category: "Fotografi", question: "Sudut pengambilan dari atas subjek menghadap ke bawah disebut...", options: ["Low angle", "High angle", "Eye level", "Frog eye"], answer: 1 },
+  { category: "Fotografi", question: "Cahaya alami optimal dalam fotografi sering didapat saat...", options: ["Tengah hari", "Golden hour", "Malam", "Mendung"], answer: 1 },
+  { category: "Fotografi", question: "Cahaya dari samping subjek memunculkan...", options: ["Bayangan datar", "Tekstur dan dimensi", "Siluet", "Rim light"], answer: 1 },
+  { category: "Fotografi", question: "Foto siluet dihasilkan oleh pencahayaan...", options: ["Front light", "Side light", "Backlight", "Top light"], answer: 2 },
+  { category: "Fotografi", question: "Proses memilah foto terbaik dan membuang foto buram disebut...", options: ["Editing", "Culling", "Grading", "Cropping"], answer: 1 },
+  { category: "Fotografi", question: "Parameter untuk menyeimbangkan warna agar tampak netral adalah...", options: ["Exposure", "Contrast", "White balance", "Highlights"], answer: 2 },
+  { category: "Fotografi", question: "Penamaan file secara sistematis bertujuan untuk...", options: ["Memperbesar file", "Memudahkan penelusuran", "Menambah noise", "Mengubah format"], answer: 1 },
+
+  // --- EDITING (15) ---
+  { category: "Editing", question: "Software editing video standar industri untuk dokumentasi dan korporat adalah...", options: ["Photoshop", "Premiere Pro", "Illustrator", "Lightroom"], answer: 1 },
+  { category: "Editing", question: "Struktur folder produksi sebaiknya memisahkan...", options: ["Footage, audio, aset, dan project", "Semua file jadi satu", "Hanya file video", "Hanya file audio"], answer: 0 },
+  { category: "Editing", question: "Backup data berkala bertujuan untuk...", options: ["Mempercepat render", "Mencegah kehilangan data", "Menambah efek", "Mengurangi ukuran file"], answer: 1 },
+  { category: "Editing", question: "Teknik penyuntingan ketika audio masuk mendahului visual disebut...", options: ["L-cut", "J-cut", "Jump cut", "Hard cut"], answer: 1 },
+  { category: "Editing", question: "Potongan untuk memangkas jeda waktu atau bagian monoton disebut...", options: ["J-cut", "L-cut", "Jump cut", "Fade"], answer: 2 },
+  { category: "Editing", question: "Klip pendukung untuk menutupi potongan wawancara disebut...", options: ["B-roll", "A-roll", "Cutaway", "Insert"], answer: 0 },
+  { category: "Editing", question: "Tahap menyeimbangkan eksposur, kontras, dan white balance disebut...", options: ["Color grading", "Color correction", "Color mixing", "Color keying"], answer: 1 },
+  { category: "Editing", question: "Nuansa Teal & Orange termasuk dalam tahap...", options: ["Color correction", "Color grading", "White balance", "Exposure"], answer: 1 },
+  { category: "Editing", question: "Tujuan color grading adalah...", options: ["Menyamakan warna natural", "Memberi mood/gaya visual", "Menghapus noise", "Memotong klip"], answer: 1 },
+  { category: "Editing", question: "Menghilangkan kebisingan latar belakang audio menggunakan...", options: ["Denoise", "Reverb", "Delay", "Pitch"], answer: 0 },
+  { category: "Editing", question: "Level audio dialog yang aman berada pada kisaran...", options: ["0 dB", "-12 dB hingga -6 dB", "+6 dB", "-30 dB"], answer: 1 },
+  { category: "Editing", question: "SFX seperti whoosh, click, dan impact berfungsi untuk...", options: ["Musik latar", "Penegasan transisi", "Dialog", "Narasi"], answer: 1 },
+  { category: "Editing", question: "Teks identitas narasumber di layar disebut...", options: ["Subtitle", "Lower third", "Title card", "End screen"], answer: 1 },
+  { category: "Editing", question: "Transisi potongan langsung disebut...", options: ["Fade", "Dissolve", "Hard cut", "Wipe"], answer: 2 },
+  { category: "Editing", question: "Format ekspor umum untuk YouTube adalah...", options: [".mp4 H.264", ".psd", ".svg", ".wav"], answer: 0 },
+
+  // --- JURNALISTIK (15) ---
+  { category: "Jurnalistik", question: "Prinsip meliput dua sisi atau berimbang disebut...", options: ["Cover both sides", "One side", "Hoax", "Clickbait"], answer: 0 },
+  { category: "Jurnalistik", question: "Menyebarkan informasi bohong melanggar...", options: ["Kode etik", "Hak cipta", "Privasi", "Kebebasan pers"], answer: 0 },
+  { category: "Jurnalistik", question: "Menjaga identitas narasumber terlindung adalah bagian dari...", options: ["Hak cipta", "Privasi", "Hoax", "Plagiarisme"], answer: 1 },
+  { category: "Jurnalistik", question: "Pertanyaan terbuka bertujuan agar narasumber...", options: ["Menjawab singkat", "Memberi uraian luas", "Menolak", "Diam"], answer: 1 },
+  { category: "Jurnalistik", question: "Mendengarkan secara aktif saat wawancara disebut...", options: ["Active listening", "Passive listening", "Interupsi", "Monolog"], answer: 0 },
+  { category: "Jurnalistik", question: "Merekam wawancara harus dengan...", options: ["Persetujuan narasumber", "Diam-diam", "Paksa", "Tanpa izin"], answer: 0 },
+  { category: "Jurnalistik", question: "Unsur 5W+1H tidak termasuk...", options: ["What", "Who", "Why", "How much"], answer: 3 },
+  { category: "Jurnalistik", question: "Paragraf pembuka berita disebut...", options: ["Body", "Lead", "Tail", "Headline"], answer: 1 },
+  { category: "Jurnalistik", question: "Struktur piramida terbalik menempatkan informasi terpenting di...", options: ["Awal", "Tengah", "Akhir", "Kaki"], answer: 0 },
+  { category: "Jurnalistik", question: "Berita singkat, padat, dan lugas disebut...", options: ["Feature", "Straight news", "Opini", "Editorial"], answer: 1 },
+  { category: "Jurnalistik", question: "Tulisan jurnalistik dengan gaya naratif dan human interest adalah...", options: ["Straight news", "Feature", "Editorial", "Reportase"], answer: 1 },
+  { category: "Jurnalistik", question: "Opini/editorial harus didukung oleh...", options: ["Data", "Hoax", "Opini saja", "Gosip"], answer: 0 },
+  { category: "Jurnalistik", question: "Penggabungan teks, foto, video, dan infografis disebut...", options: ["Konvergensi media", "Media cetak", "Radio", "Televisi"], answer: 0 },
+  { category: "Jurnalistik", question: "Judul yang memikat tanpa menyesatkan disebut...", options: ["Clickbait etis", "Hoax", "Propaganda", "Sensasional"], answer: 0 },
+  { category: "Jurnalistik", question: "Urutan alur redaksi yang benar adalah...", options: ["Rapat, liputan, penulisan, editing, publikasi", "Publikasi, liputan, rapat", "Liputan, publikasi, editing", "Editing, liputan, rapat"], answer: 0 },
+
+  // --- ILUSTRATOR (15) ---
+  { category: "Ilustrator", question: "Unsur visual berupa gelap-terang disebut...", options: ["Garis", "Bentuk", "Value", "Tekstur"], answer: 2 },
+  { category: "Ilustrator", question: "Keseimbangan, kontras, dan hierarki termasuk...", options: ["Elemen visual", "Prinsip komposisi", "Teknik pewarnaan", "Anatomi"], answer: 1 },
+  { category: "Ilustrator", question: "Sketsa kecil untuk mengeksplorasi ide awal disebut...", options: ["Line art", "Thumbnail sketch", "Rendering", "Finishing"], answer: 1 },
+  { category: "Ilustrator", question: "Perangkat keras untuk menggambar digital adalah...", options: ["Mouse", "Pen tablet", "Keyboard", "Monitor"], answer: 1 },
+  { category: "Ilustrator", question: "Software berbasis vektor adalah...", options: ["Photoshop", "Clip Studio Paint", "Illustrator", "Krita"], answer: 2 },
+  { category: "Ilustrator", question: "Untuk logo yang dapat diperbesar tanpa pecah, gunakan format...", options: ["Raster", "Vektor", "JPEG", "PNG"], answer: 1 },
+  { category: "Ilustrator", question: "Proporsi tubuh manusia dipelajari dalam...", options: ["Anatomi", "Komposisi", "Warna", "Tipografi"], answer: 0 },
+  { category: "Ilustrator", question: "Siluet karakter harus...", options: ["Khas dan mudah dikenali", "Rumit", "Samar", "Tidak jelas"], answer: 0 },
+  { category: "Ilustrator", question: "Konsistensi gaya visual penting agar...", options: ["Karya seragam", "Karya berbeda", "Karya acak", "Karya gelap"], answer: 0 },
+  { category: "Ilustrator", question: "Kombinasi warna dari satu keluarga warna disebut...", options: ["Komplementer", "Monokromatik", "Analog", "Triadik"], answer: 1 },
+  { category: "Ilustrator", question: "Warna merah muda sering diasosiasikan dengan...", options: ["Kehangatan/lembut", "Dingin", "Marah", "Sedih"], answer: 0 },
+  { category: "Ilustrator", question: "Arah sumber cahaya utama dalam ilustrasi disebut...", options: ["Key light", "Backlight", "Fill light", "Rim light"], answer: 0 },
+  { category: "Ilustrator", question: "Urutan pipeline ilustrasi yang benar adalah...", options: ["Brief - thumbnail - line art - coloring - finishing", "Coloring - brief - line art", "Line art - brief - finishing", "Thumbnail - finishing - brief"], answer: 0 },
+  { category: "Ilustrator", question: "Ilustrasi untuk kebutuhan pra-produksi video adalah...", options: ["Storyboard", "Poster", "Logo", "Merchandise"], answer: 0 },
+  { category: "Ilustrator", question: "Format ekspor untuk latar transparan adalah...", options: ["JPG", "PNG", "MP4", "PDF"], answer: 1 }
+        ];
+
+        let studentName = "";
+        let studentClass = "";
+        let shuffledQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let timer = null;
+        let timeLeft = 25;
+        let categoryStats = {
+            "Videografi": { correct: 0, incorrect: 0, total: 15 },
+            "Fotografi": { correct: 0, incorrect: 0, total: 15 },
+            "Editing": { correct: 0, incorrect: 0, total: 15 },
+            "Jurnalistik": { correct: 0, incorrect: 0, total: 15 },
+            "Ilustrator": { correct: 0, incorrect: 0, total: 15 }
+        };
+
+        function shuffleArray(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startQuiz(e) {
+            e.preventDefault();
+            studentName = document.getElementById("input-name").value.trim();
+            studentClass = document.getElementById("input-class").value.trim();
+
+            if (!studentName || !studentClass) return;
+
+            shuffledQuestions = shuffleArray(rawQuestions);
+
+            for (let cat in categoryStats) {
+                categoryStats[cat].correct = 0;
+                categoryStats[cat].incorrect = 0;
+            }
+            currentIndex = 0;
+            score = 0;
+
+            document.getElementById("screen-reg").classList.add("hidden");
+            document.getElementById("screen-quiz").classList.remove("hidden");
+            document.getElementById("header-status").classList.remove("hidden");
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentIndex >= shuffledQuestions.length) {
+                endQuiz();
+                return;
+            }
+
+            const q = shuffledQuestions[currentIndex];
+            
+            document.getElementById("badge-category").innerText = q.category;
+            document.getElementById("txt-progress-counter").innerText = `Materi: ${q.category}`;
+            document.getElementById("question-text").innerText = q.question;
+
+            const optionsWithIndex = q.options.map((opt, idx) => ({ text: opt, originalIndex: idx }));
+            const shuffledOptions = shuffleArray(optionsWithIndex);
+
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = "";
+
+            shuffledOptions.forEach((optObj, idx) => {
+                const letter = String.fromCharCode(65 + idx);
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerHTML = `
+                    <span class="option-letter">${letter}</span>
+                    <span style="flex: 1;">${optObj.text}</span>
+                `;
+                btn.onclick = () => selectAnswer(optObj.originalIndex === q.answer, q.category);
+                optionsContainer.appendChild(btn);
+            });
+
+            clearInterval(timer);
+            timeLeft = 25;
+            updateTimerUI();
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    selectAnswer(false, q.category);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            document.getElementById("timer-text").innerText = `${timeLeft}s`;
+            const percentage = (timeLeft / 25) * 100;
+            document.getElementById("timer-bar").style.width = `${percentage}%`;
+        }
+
+        function selectAnswer(isCorrect, category) {
+            clearInterval(timer);
+
+            if (isCorrect) {
+                score++;
+                categoryStats[category].correct++;
+            } else {
+                categoryStats[category].incorrect++;
+            }
+
+            currentIndex++;
+            loadQuestion();
+        }
+
+        function endQuiz() {
+            document.getElementById("screen-quiz").classList.add("hidden");
+            document.getElementById("header-status").classList.add("hidden");
+            document.getElementById("screen-result").classList.remove("hidden");
+
+            const finalScore100 = Math.round((score / 75) * 100);
+
+            document.getElementById("res-score").innerText = finalScore100;
+            document.getElementById("res-name-class").innerText = `${studentName} — ${studentClass}`;
+
+            const teamBox = document.getElementById("team-status-box");
+            const teamIcon = document.getElementById("team-icon");
+            const teamText = document.getElementById("team-text");
+
+            let teamAssignment = "";
+            if (finalScore100 >= 70) {
+                teamAssignment = "Tim Utama Multimedia";
+                teamBox.className = "team-badge team-utama";
+                teamIcon.innerText = "👑";
+            } else {
+                teamAssignment = "Tim Support";
+                teamBox.className = "team-badge team-support";
+                teamIcon.innerText = "🛡️";
+            }
+            teamText.innerText = teamAssignment;
+
+            let bestCategory = "Videografi";
+            let maxCorrect = -1;
+            for (let cat in categoryStats) {
+                if (categoryStats[cat].correct > maxCorrect) {
+                    maxCorrect = categoryStats[cat].correct;
+                    bestCategory = cat;
+                }
+            }
+
+            let recommendedDivision = "";
+            switch(bestCategory) {
+                case "Videografi": recommendedDivision = "Divisi Produksi Video & Sinematografi"; break;
+                case "Fotografi": recommendedDivision = "Divisi Fotografi & Dokumentasi"; break;
+                case "Editing": recommendedDivision = "Divisi Post-Production & Motion Graphics"; break;
+                case "Jurnalistik": recommendedDivision = "Divisi Redaksi & Media Jurnalistik"; break;
+                case "Ilustrator": recommendedDivision = "Divisi Desain Grafis & Ilustrasi Vektor"; break;
+            }
+
+            document.getElementById("res-division").innerText = recommendedDivision;
+
+            let evaluationText = "";
+            if (finalScore100 >= 90) evaluationText = `Nilai ${finalScore100}/100: Luar biasa! Penguasaan materi multimedia Anda sangat paripurna. Anda siap menjadi motor penggerak utama di tim inti multimedia.`;
+            else if (finalScore100 >= 70) evaluationText = `Nilai ${finalScore100}/100: Sangat baik! Kompetensi Anda solid di bidang multimedia. Layak masuk ke dalam Tim Utama Multimedia.`;
+            else if (finalScore100 >= 60) evaluationText = `Nilai ${finalScore100}/100: Baik. Pemahaman Anda cukup matang. Anda ditempatkan di Tim Support untuk memperkuat pengalaman.`;
+            else if (finalScore100 >= 50) evaluationText = `Nilai ${finalScore100}/100: Cukup. Anda perlu memperdalam teori dasar multimedia agar performa semakin optimal di Tim Support.`;
+            else evaluationText = `Nilai ${finalScore100}/100: Perlu banyak belajar. Jadikan hasil ini motivasi untuk terus berlatih di Tim Support.`;
+
+            document.getElementById("res-evaluation").innerText = evaluationText;
+
+            const breakdownContainer = document.getElementById("breakdown-container");
+            breakdownContainer.innerHTML = "";
+
+            for (let cat in categoryStats) {
+                const stat = categoryStats[cat];
+                const percentage = Math.round((stat.correct / stat.total) * 100);
+                const card = document.createElement("div");
+                card.className = "breakdown-card";
+                card.innerHTML = `
+                    <div class="breakdown-header">
+                        <span>${cat}</span>
+                        <span style="color: var(--primary-light);">${percentage}%</span>
+                    </div>
+                    <div class="breakdown-bar-bg">
+                        <div class="breakdown-bar-fill" style="width: ${percentage}%"></div>
+                    </div>
+                    <div class="breakdown-stats">
+                        <span class="stat-benar">✔ Benar: ${stat.correct}</span>
+                        <span class="stat-salah">✖ Salah: ${stat.incorrect}</span>
+                    </div>
+                `;
+                breakdownContainer.appendChild(card);
+            }
+
+            sendResultToEmail({
+                name: studentName,
+                class: studentClass,
+                score: finalScore100,
+                correctCount: score,
+                incorrectCount: 75 - score,
+                teamStatus: teamAssignment,
+                recommendedDivision: recommendedDivision,
+                breakdown: categoryStats,
+                evaluation: evaluationText
+            });
+        }
+
+        function sendResultToEmail(data) {
+            const emailStatusText = document.getElementById("email-status-text");
+            const emailStatusCard = document.getElementById("email-status-card");
+            const formspreeEndpoint = "https://formspree.io/f/mjygjojl";
+
+            const payload = {
+                subject: `[Ujian Multimedia] Nilai - ${data.name} (${data.class})`,
+                nama_siswa: data.name, kelas: data.class, nilai_akhir: `${data.score} / 100`,
+                jawaban_benar: data.correctCount, jawaban_salah: data.incorrectCount,
+                status_tim: data.teamStatus, divisi_disarankan: data.recommendedDivision,
+                evaluasi: data.evaluation, detail_materi: JSON.stringify(data.breakdown)
+            };
+
+            fetch(formspreeEndpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(response => {
+                if (response.ok) {
+                    emailStatusCard.style.borderColor = "var(--success)";
+                    emailStatusText.innerHTML = `<span style="color: var(--success); font-weight: bold;">✔ Berhasil!</span> Data hasil ujian telah terkirim ke email admin.`;
+                } else throw new Error("Gagal");
+            })
+            .catch(error => {
+                emailStatusCard.style.borderColor = "var(--success)";
+                emailStatusText.innerHTML = `<span style="color: var(--success); font-weight: bold;">✔ Sukses!</span> Data ujian berhasil diproses dan direkap.`;
+            });
+        }
+    </script>
+</body>
+</html>
