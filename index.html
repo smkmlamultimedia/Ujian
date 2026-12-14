@@ -536,6 +536,21 @@
 
         .btn-outline:hover { background: rgba(255,255,255,0.05); }
 
+        /* Pilih divisi */
+        fieldset { border: none; margin-bottom: 16px; min-width: 0; }
+        .choice {
+            display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px;
+            background-color: rgba(31, 41, 55, 0.6); border: 1px solid var(--border-color);
+            border-radius: 10px; font-size: 14px; cursor: pointer;
+        }
+        .choice:has(input:checked) { border-color: var(--primary-light); background-color: rgba(37, 99, 235, 0.2); }
+        .choice input { accent-color: var(--primary-light); width: 18px; height: 18px; flex-shrink: 0; }
+        textarea.input-field { resize: vertical; min-height: 90px; }
+        .recap { text-align: left; font-size: 13px; margin-bottom: 20px; }
+        .recap dt { color: var(--text-muted); font-size: 11px; margin-top: 10px; }
+        .recap dd { overflow-wrap: anywhere; white-space: pre-wrap; }
+        .breakdown-note { font-size: 12px; color: var(--text-muted); margin-top: 8px; line-height: 1.4; }
+
         /* Footer */
         footer {
             position: fixed;
@@ -579,7 +594,7 @@
                 <p class="card-subtitle">Masukkan identitas Anda sebelum memulai ujian 75 soal interaktif.</p>
             </div>
 
-            <form id="form-reg" onsubmit="startQuiz(event)">
+            <form id="form-reg" onsubmit="goToDivision(event)">
                 <div class="form-group">
                     <label class="form-label">Nama Lengkap</label>
                     <input type="text" id="input-name" required placeholder="Contoh: Josep Mandalika" class="input-field">
@@ -599,13 +614,37 @@
                 </div>
 
                 <button type="submit" class="btn-primary">
-                    <span>Mulai Ujian Sekarang</span>
+                    <span>Lanjut Pilih Divisi</span>
                     <span>➔</span>
                 </button>
             </form>
         </section>
 
-        <!-- SCREEN 2: QUIZ ENGINE -->
+        <!-- SCREEN 2: PILIH DIVISI -->
+        <section id="screen-division" class="card hidden">
+            <div class="text-center mb-6">
+                <h2 class="card-title">Pilih Divisi Minatmu</h2>
+                <p class="card-subtitle">Alasan yang jelas dan sesuai divisi mendapat tambahan 10 poin.</p>
+            </div>
+            <form id="form-division" onsubmit="startQuiz(event)">
+                <fieldset>
+                    <legend class="form-label">Divisi yang diinginkan</legend>
+                    <label class="choice"><input type="radio" name="divisi" value="Videografi" required> 🎥 Videografi</label>
+                    <label class="choice"><input type="radio" name="divisi" value="Fotografi" required> 📷 Fotografi</label>
+                    <label class="choice"><input type="radio" name="divisi" value="Editing" required> 🎞️ Editing</label>
+                    <label class="choice"><input type="radio" name="divisi" value="Jurnalistik" required> 📰 Jurnalistik</label>
+                    <label class="choice"><input type="radio" name="divisi" value="Ilustrator" required> 🎨 Ilustrator</label>
+                </fieldset>
+                <div class="form-group">
+                    <label class="form-label" for="input-reason">Mengapa kamu berminat di divisi ini?</label>
+                    <textarea id="input-reason" class="input-field" required minlength="20" maxlength="500" placeholder="Ceritakan alasanmu, minimal 20 karakter"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Mulai Ujian 75 Soal ➔</button>
+                <button type="button" class="btn-outline" onclick="backToData()">Kembali ke data diri</button>
+            </form>
+        </section>
+
+        <!-- SCREEN 3: QUIZ ENGINE -->
         <section id="screen-quiz" class="hidden" style="width: 100%; max-width: 700px;">
             <div class="quiz-top-bar">
                 <div class="quiz-info">
@@ -650,18 +689,23 @@
                     <span id="team-text">Status Tim</span>
                 </div>
 
+                <dl class="recap">
+                    <dt>Divisi yang diminati</dt><dd id="res-choice"></dd>
+                    <dt>Alasan memilih divisi</dt><dd id="res-reason"></dd>
+                </dl>
+
                 <div class="division-box">
                     <div class="div-icon">🧭</div>
                     <div>
-                        <span class="div-label">Rekomendasi Divisi Utama</span>
-                        <h4 id="res-division" class="div-name">Divisi ...</h4>
-                        <p id="res-evaluation" class="div-desc">Evaluasi mendalam...</p>
+                        <span class="div-label">Keterangan Kelayakan</span>
+                        <h4 id="res-eligibility" class="div-name"></h4>
+                        <p id="res-evaluation" class="div-desc"></p>
                     </div>
                 </div>
             </div>
 
             <div class="card" style="margin-top: 16px;">
-                <h3 class="breakdown-title">📊 Analisis Performa Berdasarkan 5 Materi</h3>
+                <h3 class="breakdown-title">📊 Nilai Setiap Divisi</h3>
                 <div id="breakdown-container">
                     <!-- Dimuat via JS -->
                 </div>
@@ -773,6 +817,8 @@
 
         let studentName = "";
         let studentClass = "";
+        let chosenDivision = "";
+        let chosenReason = "";
         let shuffledQuestions = [];
         let currentIndex = 0;
         let score = 0;
@@ -795,12 +841,38 @@
             return arr;
         }
 
-        function startQuiz(e) {
+        function showScreen(id) {
+            ["screen-reg", "screen-division", "screen-quiz", "screen-result"].forEach(s =>
+                document.getElementById(s).classList.toggle("hidden", s !== id));
+            document.getElementById("header-status").classList.toggle("hidden", id !== "screen-quiz");
+            window.scrollTo(0, 0);
+        }
+
+        function goToDivision(e) {
             e.preventDefault();
             studentName = document.getElementById("input-name").value.trim();
             studentClass = document.getElementById("input-class").value.trim();
 
-            if (!studentName || !studentClass) return;
+            if (!studentName || !studentClass) {
+                alert("Nama dan kelas wajib diisi.");
+                return;
+            }
+            showScreen("screen-division");
+        }
+
+        function backToData() {
+            showScreen("screen-reg");
+        }
+
+        function startQuiz(e) {
+            e.preventDefault();
+            const picked = document.querySelector('input[name="divisi"]:checked');
+            chosenReason = document.getElementById("input-reason").value.trim();
+            if (!picked || chosenReason.length < 20) {
+                alert("Pilih divisi dan tulis alasan minimal 20 karakter.");
+                return;
+            }
+            chosenDivision = picked.value;
 
             shuffledQuestions = shuffleArray(rawQuestions);
 
@@ -811,10 +883,7 @@
             currentIndex = 0;
             score = 0;
 
-            document.getElementById("screen-reg").classList.add("hidden");
-            document.getElementById("screen-quiz").classList.remove("hidden");
-            document.getElementById("header-status").classList.remove("hidden");
-
+            showScreen("screen-quiz");
             loadQuestion();
         }
 
@@ -881,125 +950,120 @@
             loadQuestion();
         }
 
-        function endQuiz() {
-            document.getElementById("screen-quiz").classList.add("hidden");
-            document.getElementById("header-status").classList.add("hidden");
-            document.getElementById("screen-result").classList.remove("hidden");
-
-            const finalScore100 = Math.round((score / 75) * 100);
-
-            document.getElementById("res-score").innerText = finalScore100;
-            document.getElementById("res-name-class").innerText = `${studentName} — ${studentClass}`;
-
-            const teamBox = document.getElementById("team-status-box");
-            const teamIcon = document.getElementById("team-icon");
-            const teamText = document.getElementById("team-text");
-
-            let teamAssignment = "";
-            if (finalScore100 >= 70) {
-                teamAssignment = "Tim Utama Multimedia";
-                teamBox.className = "team-badge team-utama";
-                teamIcon.innerText = "👑";
-            } else {
-                teamAssignment = "Tim Support";
-                teamBox.className = "team-badge team-support";
-                teamIcon.innerText = "🛡️";
-            }
-            teamText.innerText = teamAssignment;
-
-            let bestCategory = "Videografi";
-            let maxCorrect = -1;
-            for (let cat in categoryStats) {
-                if (categoryStats[cat].correct > maxCorrect) {
-                    maxCorrect = categoryStats[cat].correct;
-                    bestCategory = cat;
-                }
-            }
-
-            let recommendedDivision = "";
-            switch(bestCategory) {
-                case "Videografi": recommendedDivision = "Divisi Produksi Video & Sinematografi"; break;
-                case "Fotografi": recommendedDivision = "Divisi Fotografi & Dokumentasi"; break;
-                case "Editing": recommendedDivision = "Divisi Post-Production & Motion Graphics"; break;
-                case "Jurnalistik": recommendedDivision = "Divisi Redaksi & Media Jurnalistik"; break;
-                case "Ilustrator": recommendedDivision = "Divisi Desain Grafis & Ilustrasi Vektor"; break;
-            }
-
-            document.getElementById("res-division").innerText = recommendedDivision;
-
-            let evaluationText = "";
-            if (finalScore100 >= 90) evaluationText = `Nilai ${finalScore100}/100: Luar biasa! Penguasaan materi multimedia Anda sangat paripurna. Anda siap menjadi motor penggerak utama di tim inti multimedia.`;
-            else if (finalScore100 >= 70) evaluationText = `Nilai ${finalScore100}/100: Sangat baik! Kompetensi Anda solid di bidang multimedia. Layak masuk ke dalam Tim Utama Multimedia.`;
-            else if (finalScore100 >= 60) evaluationText = `Nilai ${finalScore100}/100: Baik. Pemahaman Anda cukup matang. Anda ditempatkan di Tim Support untuk memperkuat pengalaman.`;
-            else if (finalScore100 >= 50) evaluationText = `Nilai ${finalScore100}/100: Cukup. Anda perlu memperdalam teori dasar multimedia agar performa semakin optimal di Tim Support.`;
-            else evaluationText = `Nilai ${finalScore100}/100: Perlu banyak belajar. Jadikan hasil ini motivasi untuk terus berlatih di Tim Support.`;
-
-            document.getElementById("res-evaluation").innerText = evaluationText;
-
-            const breakdownContainer = document.getElementById("breakdown-container");
-            breakdownContainer.innerHTML = "";
-
-            for (let cat in categoryStats) {
-                const stat = categoryStats[cat];
-                const percentage = Math.round((stat.correct / stat.total) * 100);
-                const card = document.createElement("div");
-                card.className = "breakdown-card";
-                card.innerHTML = `
-                    <div class="breakdown-header">
-                        <span>${cat}</span>
-                        <span style="color: var(--primary-light);">${percentage}%</span>
-                    </div>
-                    <div class="breakdown-bar-bg">
-                        <div class="breakdown-bar-fill" style="width: ${percentage}%"></div>
-                    </div>
-                    <div class="breakdown-stats">
-                        <span class="stat-benar">✔ Benar: ${stat.correct}</span>
-                        <span class="stat-salah">✖ Salah: ${stat.incorrect}</span>
-                    </div>
-                `;
-                breakdownContainer.appendChild(card);
-            }
-
-            sendResultToEmail({
-                name: studentName,
-                class: studentClass,
-                score: finalScore100,
-                correctCount: score,
-                incorrectCount: 75 - score,
-                teamStatus: teamAssignment,
-                recommendedDivision: recommendedDivision,
-                breakdown: categoryStats,
-                evaluation: evaluationText
-            });
+        function describeScore(n) {
+            if (n >= 90) return "Sangat menguasai";
+            if (n >= 70) return "Menguasai";
+            if (n >= 50) return "Cukup, perlu diperdalam";
+            return "Perlu banyak latihan";
         }
 
-        function sendResultToEmail(data) {
-            const emailStatusText = document.getElementById("email-status-text");
-            const emailStatusCard = document.getElementById("email-status-card");
-            const formspreeEndpoint = "https://formspree.io/f/mjygjojl";
+        // Kata yang menandakan alasan nyambung dengan divisinya (bisa ditambah)
+        const divisionKeywords = {
+            "Videografi": ["video", "film", "kamera", "sinema", "rekam", "syuting", "shooting", "konten"],
+            "Fotografi": ["foto", "kamera", "memotret", "motret", "jepret", "lensa", "dokumentasi"],
+            "Editing": ["edit", "sunting", "premiere", "capcut", "after effect", "video", "efek", "transisi"],
+            "Jurnalistik": ["jurnal", "berita", "menulis", "tulis", "wawancara", "liput", "informasi", "reporter"],
+            "Ilustrator": ["gambar", "menggambar", "desain", "design", "ilustra", "sketsa", "vektor", "logo", "poster", "karakter"]
+        };
 
+        function assessReason(reason, division) {
+            const text = reason.toLowerCase();
+            const words = text.match(/[a-z]+/g) || [];
+            if (words.length < 8 || new Set(words).size / words.length < 0.6) return false;
+            const odd = /\b(gabut|iseng|terserah|asal|asalan|gatau|gaktau|entah|wkwk\w*|haha\w*|disuruh|dipaksa|terpaksa)\b|ikut(an)? (teman|temen|doang|aja)|(tidak|gak|ga|nggak|enggak) (suka|minat|tertarik|mau|tahu|tau)/;
+            if (odd.test(text)) return false;
+            const relevant = divisionKeywords[division].some(k => text.includes(k));
+            const motivated = /(ingin|pengen|mau|suka|senang|minat|tertarik|hobi|belajar|kembang|asah|pengalaman|bakat|cita|terbiasa|sering|bisa|mampu)/.test(text);
+            return relevant && motivated;
+        }
+
+        function endQuiz() {
+            showScreen("screen-result");
+
+            const examScore = Math.round((score / rawQuestions.length) * 100);
+            const bonus = assessReason(chosenReason, chosenDivision) ? 10 : 0;
+            const finalScore = Math.min(100, examScore + bonus);
+            const scoreDetail = `Nilai ujian ${examScore} + poin alasan ${bonus} = ${finalScore} (maksimal 100)`;
+            const eligible = finalScore >= 70;
+            const teamStatus = eligible ? "Tim Inti" : "Tim Dasar (Cadangan/Support)";
+            const eligibility = eligible ? "Layak masuk Tim Inti" : "Belum layak Tim Inti";
+
+            const results = Object.entries(categoryStats).map(([name, stat]) => {
+                const value = Math.round((stat.correct / stat.total) * 100);
+                return { name, ...stat, value, note: describeScore(value) };
+            });
+            const chosen = results.find(r => r.name === chosenDivision);
+            const evaluation = `${scoreDetail}. ` + (eligible
+                ? `Nilai keseluruhan ${finalScore} (minimal 70). Kamu masuk Tim Inti.`
+                : `Nilai keseluruhan ${finalScore}, di bawah 70. Kamu masuk Tim Dasar (Cadangan/Support).`)
+                + ` Nilai di divisi pilihanmu (${chosen.name}): ${chosen.value}, ${chosen.note.toLowerCase()}.`;
+
+            const setText = (id, text) => document.getElementById(id).textContent = text;
+            setText("res-score", finalScore);
+            setText("res-name-class", `${studentName} — ${studentClass}`);
+            setText("res-choice", chosenDivision);
+            setText("res-reason", chosenReason);
+            setText("res-eligibility", eligibility);
+            setText("res-evaluation", evaluation);
+            setText("team-text", teamStatus);
+            setText("team-icon", eligible ? "👑" : "🛡️");
+            document.getElementById("team-status-box").className = "team-badge " + (eligible ? "team-utama" : "team-support");
+
+            document.getElementById("breakdown-container").innerHTML = results.map(r => `
+                <div class="breakdown-card">
+                    <div class="breakdown-header">
+                        <span>${r.name}${r.name === chosenDivision ? " ⭐ pilihanmu" : ""}</span>
+                        <span style="color: var(--primary-light);">${r.value}</span>
+                    </div>
+                    <div class="breakdown-bar-bg"><div class="breakdown-bar-fill" style="width: ${r.value}%"></div></div>
+                    <div class="breakdown-stats">
+                        <span class="stat-benar">✔ Benar: ${r.correct}</span>
+                        <span class="stat-salah">✖ Salah: ${r.incorrect}</span>
+                    </div>
+                    <p class="breakdown-note">${r.note}</p>
+                </div>`).join("");
+
+            // Urutan field di email: data diri, minat, lalu hasil
             const payload = {
-                subject: `[Ujian Multimedia] Nilai - ${data.name} (${data.class})`,
-                nama_siswa: data.name, kelas: data.class, nilai_akhir: `${data.score} / 100`,
-                jawaban_benar: data.correctCount, jawaban_salah: data.incorrectCount,
-                status_tim: data.teamStatus, divisi_disarankan: data.recommendedDivision,
-                evaluasi: data.evaluation, detail_materi: JSON.stringify(data.breakdown)
+                subject: `[Ujian Multimedia] ${studentName} (${studentClass})`,
+                nama: studentName,
+                kelas: studentClass,
+                divisi_diminati: chosenDivision,
+                alasan: chosenReason,
+                nilai_ujian: `${examScore} / 100 (benar ${score} dari ${rawQuestions.length})`,
+                poin_alasan: `${bonus} (penilaian otomatis, mohon dicek ulang)`,
+                nilai_keseluruhan: `${finalScore} / 100`
             };
+            results.forEach(r => payload[`nilai_${r.name.toLowerCase()}`] = `${r.value} - ${r.note}`);
+            payload.kelayakan = eligibility;
+            payload.status_tim = teamStatus;
+            sendResultToEmail(payload);
+        }
 
-            fetch(formspreeEndpoint, {
+        function sendResultToEmail(payload) {
+            const text = document.getElementById("email-status-text");
+            const card = document.getElementById("email-status-card");
+            card.style.borderColor = "var(--border-color)";
+            text.textContent = "⏳ Mengirim hasil ujian ke admin...";
+
+            fetch("https://formspree.io/f/mjygjojl", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "Accept": "application/json" },
                 body: JSON.stringify(payload)
             })
             .then(response => {
-                if (response.ok) {
-                    emailStatusCard.style.borderColor = "var(--success)";
-                    emailStatusText.innerHTML = `<span style="color: var(--success); font-weight: bold;">✔ Berhasil!</span> Data hasil ujian telah terkirim ke email admin.`;
-                } else throw new Error("Gagal");
+                if (!response.ok) throw new Error("Gagal");
+                card.style.borderColor = "var(--success)";
+                text.textContent = "✔ Hasil ujian sudah terkirim ke email admin.";
             })
-            .catch(error => {
-                emailStatusCard.style.borderColor = "var(--success)";
-                emailStatusText.innerHTML = `<span style="color: var(--success); font-weight: bold;">✔ Sukses!</span> Data ujian berhasil diproses dan direkap.`;
+            .catch(() => {
+                card.style.borderColor = "var(--danger)";
+                text.textContent = "✖ Hasil belum terkirim. Periksa internet, jangan tutup halaman ini. ";
+                const retry = document.createElement("button");
+                retry.className = "btn-outline";
+                retry.textContent = "Kirim ulang";
+                retry.onclick = () => sendResultToEmail(payload);
+                text.appendChild(retry);
             });
         }
     </script>
